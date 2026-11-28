@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b39">
+  <title>Pa'l Gasto — Finanzas personales</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true"></span>Pa'l Gasto</a>
+      <nav aria-label="Navegación principal">
+        <a href="#inicio" data-view="inicio"><span class="nav-icon grid-icon" aria-hidden="true"></span>Inicio</a>
+        <a href="#movimientos" data-view="movimientos"><span class="nav-icon" aria-hidden="true">≡</span>Movimientos</a>
+        <a href="#categorias" data-view="categorias"><span class="nav-icon" aria-hidden="true">◇</span>Categorías</a>
+        <a href="#resumen" data-view="resumen"><span class="nav-icon" aria-hidden="true">▥</span>Resúmenes</a>
+      </nav>
+      <div class="sidebar-footer"><span class="profile" aria-hidden="true">PG</span><div><strong>Finanzas personales</strong><small>Peso colombiano · COP</small></div></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><span class="top-label">Mi espacio</span><span class="separator" aria-hidden="true">/</span><span id="breadcrumb">Inicio</span></div>
+        <span id="today-label" class="today-label"></span>
+      </header>
+      <div class="content">
+        <header class="page-header">
+          <div><h1 id="page-title" tabindex="-1">Inicio</h1><p id="page-description">Lleva el control de tus ingresos y gastos en un solo lugar.</p></div>
+          <button class="button primary" id="new-item"><span aria-hidden="true">+</span> <span id="new-label">Nuevo movimiento</span></button>
+        </header>
+        <div id="feedback" role="alert" hidden></div>
+        <div id="period-toolbar" class="period-toolbar">
+          <span id="section-label">Tu actividad del mes</span>
+          <label class="month-control"><span>Mes</span><input type="month" id="month"></label>
+        </div>
+        <div id="dashboard">
+          <section class="stats" aria-label="Totales">
+            <article class="stat balance"><span class="stat-icon" aria-hidden="true">=</span><div><h2 id="balance-label">Saldo total</h2><strong id="balance">—</strong><p id="balance-note">Todos tus movimientos</p></div></article>
+            <article class="stat"><span class="stat-icon income-icon" aria-hidden="true">↙</span><div><h2>Ingresos del mes</h2><strong id="income">—</strong><p>Entradas de dinero</p></div></article>
+            <article class="stat"><span class="stat-icon expense-icon" aria-hidden="true">↗</span><div><h2>Gastos del mes</h2><strong id="expense">—</strong><p>Salidas de dinero</p></div></article>
+          </section>
+          <div class="dashboard-grid">
+            <section class="card activity">
+              <div class="card-header"><div><h2>Flujo de dinero</h2><p>Ingresos y gastos por tramo del mes</p></div></div>
+              <div class="legend"><span><i class="income-key"></i>Ingresos</span><span><i class="expense-key"></i>Gastos</span></div>
+              <div id="chart" class="chart"></div>
+            </section>
+            <section class="card breakdown">
+              <div class="card-header"><div><h2 id="breakdown-title">Gastos por categoría</h2><p>Distribución del mes seleccionado</p></div></div>
+              <label id="summary-filter" class="summary-filter" hidden><span class="sr-only">Tipo de resumen</span><select id="summary-type"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select></label>
+              <div id="category-chart"></div>
+            </section>
+          </div>
+        </div>
+        <section id="movements-panel" class="card movements">
+          <div class="card-header"><div><h2 id="movements-title">Movimientos recientes</h2><p id="movements-description">Últimos registros de este mes</p></div><a id="all-movements" class="button secondary" href="#movimientos">Ver movimientos</a></div>
+          <div id="movement-filters" class="filters" hidden>
+            <label>Tipo<select id="type-filter"><option value="">Todos los tipos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select></label>
+            <label>Categoría<select id="category-filter"><option value="">Todas las categorías</option></select></label>
+            <label class="check"><input id="all-months" type="checkbox"> Todos los meses</label>
+          </div>
+          <div id="movement-list"></div>
+          <div class="pagination" id="pagination" hidden><button class="button secondary" id="previous-page">Anterior</button><span id="page-number"></span><button class="button secondary" id="next-page">Siguiente</button></div>
+        </section>
+        <section id="categories-panel" class="category-grid" hidden aria-label="Categorías">
+          <article class="card"><div class="card-header"><div><h2>Ingresos</h2><p>Organiza tus fuentes de dinero</p></div></div><div id="income-categories" class="category-list"></div></article>
+          <article class="card"><div class="card-header"><div><h2>Gastos</h2><p>Organiza en qué gastas</p></div></div><div id="expense-categories" class="category-list"></div></article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="movement-dialog" aria-labelledby="movement-heading">
+    <form id="movement-form">
+      <header class="dialog-header"><h2 id="movement-heading">Nuevo movimiento</h2><button type="button" class="close-button" data-close aria-label="Cerrar">×</button></header>
+      <fieldset><legend>Tipo de movimiento</legend><div class="type-picker">
+        <label><input type="radio" name="tipo" value="gasto" checked><span>Gasto</span></label>
+        <label><input type="radio" name="tipo" value="ingreso"><span>Ingreso</span></label>
+      </div></fieldset>
+      <label>Descripción<input name="descripcion" maxlength="100" required placeholder="Ej. Mercado de la semana"></label>
+      <div class="form-row">
+        <label>Monto (COP)<input name="monto" inputmode="decimal" maxlength="12" required placeholder="Ej. 85000"></label>
+        <label>Fecha<input type="date" name="fecha" min="1000-01-01" max="9999-12-31" required></label>
+      </div>
+      <label>Categoría<select name="categoria" required></select></label>
+      <p class="form-error" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button><button type="submit" class="button primary">Guardar movimiento</button></footer>
+    </form>
+  </dialog>
+  <dialog id="category-dialog" aria-labelledby="category-heading">
+    <form id="category-form">
+      <header class="dialog-header"><h2 id="category-heading">Nueva categoría</h2><button type="button" class="close-button" data-close aria-label="Cerrar">×</button></header>
+      <label>Nombre<input name="nombre" maxlength="45" required placeholder="Ej. Educación"></label>
+      <label id="category-type-label">Tipo<select name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+      <p class="form-error" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button><button type="submit" class="button primary">Guardar categoría</button></footer>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-heading">
+    <form id="delete-form">
+      <header class="dialog-header"><h2 id="delete-heading">Eliminar movimiento</h2><button type="button" class="close-button" data-close aria-label="Cerrar">×</button></header>
+      <p id="delete-description"></p>
+      <p class="form-error" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="button" class="button secondary" data-close autofocus>Cancelar</button><button type="submit" class="button danger">Eliminar</button></footer>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
